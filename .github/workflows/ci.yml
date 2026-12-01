@@ -30,19 +30,36 @@ jobs:
           for f in .claude-plugin/marketplace.json .claude-plugin/plugin.json \
                    .cortex-plugin/plugin.json .factory-plugin/plugin.json \
                    .grok-plugin/plugin.json .github/plugin/plugin.json \
-                   docs/listing/*/marketplace-entry.json; do
+                   .cursor-plugin/plugin.json plugin.json \
+                   docs/listing/*/marketplace-entry.json \
+                   docs/listing/openai/openai-extension.json; do
             jq empty "$f" || { echo "::error file=$f::invalid JSON"; exit 1; }
           done
           want=$(jq -r .version .claude-plugin/plugin.json)
           echo "plugin version ${want}"
           for f in .cortex-plugin/plugin.json .factory-plugin/plugin.json \
-                   .grok-plugin/plugin.json .github/plugin/plugin.json; do
+                   .grok-plugin/plugin.json .github/plugin/plugin.json \
+                   .cursor-plugin/plugin.json plugin.json; do
             got=$(jq -r .version "$f")
             if [ "$got" != "$want" ]; then
               echo "::error file=$f::version ${got} does not match .claude-plugin/plugin.json ${want}"
               exit 1
             fi
           done
+          # Root plugin.json is the Agent Plugins 1.0.0 manifest (awesome-copilot
+          # intake, OpenAI portable packages, Open Plugins directories). Its schema
+          # rejects any other top-level key.
+          extra=$(jq -r 'keys - ["$schema","name","version","description","author","homepage","repository","license","keywords","extensions"] | .[]' plugin.json)
+          if [ -n "$extra" ] || ! jq -e '."$schema" == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"' plugin.json >/dev/null; then
+            echo "::error file=plugin.json::not an Agent Plugins 1.0.0 manifest (extra keys: ${extra:-none})"
+            exit 1
+          fi
+          # Cursor reads its logo by relative path.
+          logo=$(jq -r '.logo // empty' .cursor-plugin/plugin.json)
+          if [ -n "$logo" ] && [ ! -f "$logo" ]; then
+            echo "::error file=.cursor-plugin/plugin.json::logo ${logo} does not exist"
+            exit 1
+          fi
           if [ -f CHANGELOG.md ] && ! grep -Eq "^## \[?${want//./\\.}\]?" CHANGELOG.md; then
             echo "::error file=CHANGELOG.md::no section for ${want}"
             exit 1
@@ -99,12 +116,12 @@ jobs:
         id: spec
         run: |
           set -euo pipefail
-          specs=$(grep -rhoE "pip install( -U| --force-reinstall --no-deps)? '[^']+'" skills README.md \
+          specs=$(grep -rhoE "pip install( -U| --force-reinstall --no-deps)? '[^']+'" skills README.md docs/listing/openai \
                   | grep -oE "'[^']+'" | tr -d "'" | sort -u)
           echo "specifiers found:"; printf '  %s\n' $specs
           count=$(printf '%s\n' "$specs" | grep -c .)
           if [ "$count" -ne 1 ]; then
-            echo "::error::expected one diffbot specifier across skills and README, found ${count}"
+            echo "::error::expected one diffbot specifier across skills, README, and docs/listing/openai, found ${count}"
             exit 1
           fi
           echo "spec=${specs}" >> "$GITHUB_OUTPUT"

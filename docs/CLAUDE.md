@@ -172,7 +172,7 @@ work is the lever, not more words in the frontmatter.
 ## Multi-tool manifests
 
 The same `skills/` tree is activated by per-tool manifests. Each tool looks in a
-different place; keep all five plugin manifests in sync (name, version, description, license):
+different place; keep all seven plugin manifests in sync (name, version, description, license):
 
 | File | Tool | Notes |
 | --- | --- | --- |
@@ -182,8 +182,10 @@ different place; keep all five plugin manifests in sync (name, version, descript
 | `.cortex-plugin/plugin.json` | Snowflake Cortex Code | Preferred over `.claude-plugin/`; "if both present, `.cortex-plugin` wins" |
 | `.github/plugin/plugin.json` | GitHub Copilot CLI + VS Code | Note the `plugin/` subdir. The one path VS Code reads that `.claude-plugin/` does **not** cover |
 | `.factory-plugin/plugin.json` | Factory.ai (Droid) | No `.claude-plugin/` fallback — needs its own manifest. Components must stay at repo root, never inside `.factory-plugin/` |
+| `.cursor-plugin/plugin.json` | Cursor Marketplace | Single-plugin layout from `cursor/plugin-template` (no `.cursor-plugin/marketplace.json`). `logo` points at `.claude-plugin/icon.png` so `main` carries one image, not two. See `docs/listing/cursor/` |
+| `plugin.json` (repo root) | Agent Plugins / Open Plugins 1.0.0 | Required by the awesome-copilot intake gate (the root manifest is authoritative over `.github/plugin/`), the base of the OpenAI ZIP, and what cursor.directory auto-detects. VS Code reads it before `.github/plugin/plugin.json`. Its schema has `additionalProperties: false` — only `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. Keep OpenAI listing fields in `docs/listing/openai/openai-extension.json`, merged only into the ZIP |
 
-- `license` is **required** by Copilot/GitHub — all five manifests carry it (MIT). Factory only requires name/description/version; extra fields are ignored.
+- `license` is **required** by Copilot/GitHub — every manifest carries it (MIT). Factory only requires name/description/version; extra fields are ignored.
 - Skills auto-discover from `skills/`; no `skills` path field needed in any manifest.
 - **Copilot/VS Code manifest path = `.github/plugin/plugin.json` (with the `plugin/` subdir).**
   Some third-party guides say bare `.github/plugin.json` or repo-root `plugin.json` — those are
@@ -224,6 +226,20 @@ different place; keep all five plugin manifests in sync (name, version, descript
     project context when someone opens this repo to work on it; `docs/CLAUDE.md` is not — it
     loads only when the agent is working inside `docs/`. Read it explicitly before editing
     skills or manifests, and point agents at it in any task that touches them.
+
+### No `.mcp.json`, anywhere
+
+cursor.directory and the OpenAI directory both detect an MCP config (`.mcp.json` /
+`mcp.json`) at the plugin root. Do not add one to `main`: the Anthropic directory scans
+`main` and refuses `.mcp.json` files, and Claude Code would load a root one into the
+skills-only plugin. The remote `diffbot-mcp` server gets listed from its own repo (or a
+branch this directory does not scan). See `docs/listing/cursor/`.
+
+### ChatGPT / Codex ZIP
+
+Built by `.github/workflows/openai-plugin.yml`. That workflow is the build script; the
+commands sit inline in YAML because a script file on `main` is refused (`AGENTS.md`). Output
+is `dist/openai/diffbot-<version>.zip` (gitignored). See `docs/listing/openai/`.
 
 ### Harnesses with NO addable manifest
 
