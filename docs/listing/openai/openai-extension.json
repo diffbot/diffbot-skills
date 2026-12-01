@@ -1,0 +1,28 @@
+{
+  "interface": {
+    "displayName": "Diffbot",
+    "shortDescription": "Structured web knowledge",
+    "longDescription": "Ten Diffbot skills for structured web knowledge. Query the Diffbot Knowledge Graph for organizations, people, places, news articles, and funding and M&A deals with DQL; search the web and look up pre-parsed pages from the Diffbot Web Index; extract a live page as markdown or typed JSON; resolve named entities in text to Knowledge Graph records; and run and manage site crawls.\n\nRequirements: the skills call the Diffbot `db` command-line tool, so they need an environment that can run local commands (for example, Codex). Install the CLI once with `python3 -m venv ~/.diffbot/venv && ~/.diffbot/venv/bin/pip install 'diffbot>=3.4.0,<4'` and save a Diffbot API token to `~/.diffbot/credentials` (free tier available at https://app.diffbot.com/get-started/). The skills never install software or write credentials themselves; if the CLI is missing they stop and show the install line.\n\nLimitations: people search covers only people with a public online professional presence and is not a people-finder for private individuals. Web Index lookups return Diffbot's cached copy of a page, which can be older than the live page.",
+    "developerName": "Diffbot",
+    "category": "Data & Analytics",
+    "capabilities": [
+      "Query the Diffbot Knowledge Graph with DQL",
+      "Search companies, people, places, news, and deals",
+      "Search the web and look up indexed pages",
+      "Extract web pages as markdown or JSON",
+      "Resolve named entities in text",
+      "Crawl websites"
+    ],
+    "websiteURL": "https://www.diffbot.com",
+    "supportURL": "https://github.com/diffbot/diffbot-skills/issues",
+    "privacyPolicyURL": "https://www.diffbot.com/company/privacy",
+    "termsOfServiceURL": "https://www.diffbot.com/company/terms",
+    "defaultPrompt": [
+      "Find AI software startups in Berlin with fewer than 100 employees.",
+      "Show the largest acquisitions announced this year.",
+      "Extract the main content of https://example.com/article as markdown."
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
+  }
+}

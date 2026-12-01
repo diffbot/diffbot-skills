@@ -36,7 +36,9 @@ jobs:
             .cortex-plugin/plugin.json \
             .factory-plugin/plugin.json \
             .grok-plugin/plugin.json \
-            .github/plugin/plugin.json
+            .github/plugin/plugin.json \
+            .cursor-plugin/plugin.json \
+            plugin.json
           do
             version=$(node -p "require('./${f}').version")
             if [ "$version" != "$tag" ]; then

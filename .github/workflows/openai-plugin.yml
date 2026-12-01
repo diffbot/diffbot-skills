@@ -1,0 +1,128 @@
+name: ChatGPT / Codex plugin ZIP
+
+# Builds the skills-only plugin ZIP for the OpenAI Plugins Directory
+# (ChatGPT + Codex) and uploads it as a workflow artifact. Nothing is
+# submitted: uploading the ZIP to platform.openai.com/plugins is a manual step
+# (see docs/listing/openai/README.md).
+#
+# This workflow is the build script. It lives inline here, not in a scripts/
+# file, because the Anthropic plugin directory scans main and refuses scripts
+# from a non-Verified org (AGENTS.md). docs/listing/openai/README.md repeats
+# the same commands for a local build; keep the two in step.
+#
+# No secrets are used and nothing calls the Diffbot API. No MCP server is
+# packaged: the remote MCP half of the listing is out of scope.
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "plugin.json"
+      - ".claude-plugin/icon.png"
+      - "docs/listing/openai/**"
+      - ".github/workflows/openai-plugin.yml"
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openai-plugin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check the plugin ZIP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build dist/openai/diffbot-<version>.zip
+        id: build
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version plugin.json)
+          out=dist/openai
+          stage="$out/diffbot"
+          rm -rf "$out"
+          mkdir -p "$stage/assets"
+          cp -R skills "$stage/skills"
+          cp LICENSE "$stage/LICENSE"
+          cp .claude-plugin/icon.png "$stage/assets/logo.png"
+          jq --slurpfile ext docs/listing/openai/openai-extension.json \
+            '. + {extensions: {"com.openai": $ext[0]}}' plugin.json > "$stage/plugin.json"
+          (cd "$stage" && python3 -m zipfile -c "../diffbot-${version}.zip" plugin.json LICENSE assets skills)
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "zip=${out}/diffbot-${version}.zip" >> "$GITHUB_OUTPUT"
+          python3 -m zipfile -l "${out}/diffbot-${version}.zip"
+
+      - name: Check the package against the documented limits
+        env:
+          STAGE: dist/openai/diffbot
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: |
+          set -euo pipefail
+          fail=0
+          err() { echo "::error::$*"; fail=1; }
+          m="$STAGE/plugin.json"
+          i='.extensions["com.openai"].interface'
+
+          # Agent Plugins 1.0.0 allows only these top-level keys.
+          extra=$(jq -r 'keys - ["$schema","name","version","description","author","homepage","repository","license","keywords","extensions"] | .[]' "$m")
+          [ -z "$extra" ] || err "plugin.json has keys outside Agent Plugins 1.0.0: ${extra}"
+          jq -e '."$schema" == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"' "$m" >/dev/null || err "missing Agent Plugins \$schema"
+          jq -e '.name | test("^[a-z0-9]+(-[a-z0-9]+)*$") and (length <= 64)' "$m" >/dev/null || err "name must be lowercase with single hyphens, <= 64 chars"
+          jq -e '.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+")' "$m" >/dev/null || err "version must be semver"
+          jq -e '(.keywords // []) | length <= 25' "$m" >/dev/null || err "more than 25 keywords"
+
+          # Listing limits for public submission.
+          jq -e "$i.displayName | type == \"string\" and length > 0 and length <= 30" "$m" >/dev/null || err "displayName must be 1-30 chars"
+          jq -e "$i.shortDescription | type == \"string\" and length > 0 and length <= 30" "$m" >/dev/null || err "shortDescription must be 1-30 chars"
+          jq -e "$i.longDescription | type == \"string\" and length > 0 and length <= 4000" "$m" >/dev/null || err "longDescription must be 1-4000 chars"
+          jq -e "$i.developerName | type == \"string\" and length > 0 and length <= 80" "$m" >/dev/null || err "developerName must be 1-80 chars"
+          jq -e "$i.category | type == \"string\" and length > 0" "$m" >/dev/null || err "category is required"
+          jq -e "($i.capabilities // []) | length <= 20 and all(length <= 120)" "$m" >/dev/null || err "capabilities: at most 20, each <= 120 chars"
+          jq -e "($i.defaultPrompt // []) | length <= 3 and all(length <= 128) and (unique | length) == length" "$m" >/dev/null || err "defaultPrompt: at most 3 unique prompts, each <= 128 chars"
+          for k in websiteURL supportURL privacyPolicyURL termsOfServiceURL; do
+            jq -e "($i.$k // \"https://\") | startswith(\"https://\") and length <= 1024" "$m" >/dev/null || err "$k must be an HTTPS URL"
+          done
+          for k in logo composerIcon; do
+            p=$(jq -r "$i.$k // empty" "$m")
+            [ -n "$p" ] || { err "$k is required"; continue; }
+            case "$p" in ./assets/*) ;; *) err "$k must be a ./assets/ path";; esac
+            [ -f "$STAGE/${p#./}" ] || err "$k points at a missing file: $p"
+          done
+
+          # Skills-only: no MCP, app, or hook configuration may ship.
+          for f in mcp.json .mcp.json .app.json hooks hooks.json; do
+            [ ! -e "$STAGE/$f" ] || err "$f must not be in the skills-only package"
+          done
+
+          # Every skill: name == dir, description <= 1024, plugin:skill <= 64.
+          plugin=$(jq -r .name "$m")
+          for f in "$STAGE"/skills/*/SKILL.md; do
+            dir=$(basename "$(dirname "$f")")
+            fm=$(awk 'NR==1 && $0!="---"{exit 1} NR>1 && $0=="---"{exit} NR>1{print}' "$f") || { err "$f: no frontmatter"; continue; }
+            name=$(printf '%s\n' "$fm" | sed -n 's/^name:[[:space:]]*//p' | tr -d '"'"'")
+            desc=$(printf '%s\n' "$fm" | sed -n 's/^description:[[:space:]]*//p' | sed 's/^"//; s/"$//')
+            [ "$name" = "$dir" ] || err "$f: name '$name' != directory '$dir'"
+            [ -n "$desc" ] && [ "${#desc}" -le 1024 ] || err "$f: description must be 1-1024 chars (${#desc})"
+            [ "$(printf '%s:%s' "$plugin" "$name" | wc -c)" -le 64 ] || err "$f: ${plugin}:${name} longer than 64 chars"
+          done
+
+          # Archive limits: <= 100 MB compressed, <= 5000 entries.
+          size=$(stat -c %s "$ZIP")
+          entries=$(python3 -c 'import sys, zipfile; print(len(zipfile.ZipFile(sys.argv[1]).infolist()))' "$ZIP")
+          echo "zip ${ZIP}: ${size} bytes, ${entries} entries"
+          [ "$size" -le 104857600 ] || err "ZIP larger than 100 MB"
+          [ "$entries" -le 5000 ] || err "ZIP has more than 5000 entries"
+          exit "$fail"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: diffbot-openai-plugin-${{ steps.build.outputs.version }}
+          path: ${{ steps.build.outputs.zip }}
+          if-no-files-found: error
+          retention-days: 30

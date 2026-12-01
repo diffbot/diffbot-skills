@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Root `plugin.json` in Agent Plugins 1.0.0 format. The awesome-copilot external-plugin intake requires it. It is also the base of the OpenAI ZIP and what Open Plugins directories (cursor.directory) detect.
+- `.cursor-plugin/plugin.json` for the Cursor Marketplace.
+- `.github/workflows/openai-plugin.yml`, which builds and checks the skills-only ChatGPT / Codex plugin ZIP and uploads it as an artifact.
+- Listing playbooks in `docs/listing/cursor/` and `docs/listing/openai/`. `docs/listing/github/` now matches the current awesome-copilot intake. None of these catalogs has been submitted to.
+
+Skills, tool behavior, and the 1.3.0 version are unchanged. No `.mcp.json` ships (Anthropic directory policy).
+
 ## 1.3.0 - 2026-11-17
 
 ### Changed

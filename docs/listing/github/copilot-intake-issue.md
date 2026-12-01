@@ -1,59 +1,64 @@
-/*
-  Draft for the awesome-copilot external-plugin intake issue.
-  File at: https://github.com/github/awesome-copilot (External Plugin issue form).
-  Do NOT PR plugins/external.json directly — use the issue form.
-*/
+<!--
+  Draft for the awesome-copilot "External plugin submission" issue form.
+  File at: https://github.com/github/awesome-copilot/issues/new/choose
+  Do NOT PR plugins/external.json directly. Use the issue form.
+  Do NOT file against v1.3.0: it predates the root plugin.json the intake gate requires.
+-->
 
-# awesome-copilot external plugin intake — diffbot
+# [External Plugin]: diffbot
 
-## Field values
+## Form fields
 
 | Field | Value |
 | --- | --- |
 | Plugin name | `diffbot` |
-| Repository | `diffbot/diffbot-skills` |
-| Plugin path | `/` (repo root) |
-| Ref | `v1.1.0` |
-| SHA | `466f802ebadd8126bb09dc9fe9e81b736a8814b6` |
-| Version | `1.1.0` |
-| License | `MIT` |
-| Author | Diffbot — https://diffbot.com |
-| Homepage | https://github.com/diffbot/diffbot-skills |
+| Short description | Structured web knowledge for agents: query Diffbot's Knowledge Graph (organizations, people, places, news, deals) with DQL, plus web search, page extraction, entity resolution, and crawling. |
+| GitHub repository | `diffbot/diffbot-skills` |
+| Plugin path inside the repository | *(leave empty: repository root)* |
+| Ref to review | `<first release tag with root plugin.json>` |
+| Commit SHA to review | `<full 40-character SHA of that tag>` |
+| Version | `<version in that tag's plugin.json>` |
+| License identifier | `MIT` |
+| Author name | `Diffbot` |
+| Author URL | `https://diffbot.com` |
+| Homepage URL | `https://docs.diffbot.com/docs/getting-started-with-diffbot` |
 | Keywords | `web-knowledge`, `structured-data`, `dql`, `knowledge-graph`, `entity-search`, `company-research`, `developer-tools` |
 
-## Description (paste into issue body)
+Keywords must be lowercase and hyphenated. They match `plugin.json`.
 
-Structured web knowledge tools for development and research. Enables querying of
-Diffbot’s Knowledge Graph (for organizations, people, and news articles) as well
-as web extraction, crawling, entity resolution, and web search. Ten skills,
-prefixed `diffbot-` for flat-namespace collision safety: `/diffbot-dql`,
-`/diffbot-news`, `/diffbot-organizations`, `/diffbot-people`, `/diffbot-places`,
-`/diffbot-deals`, `/diffbot-web-search`, `/diffbot-extract`, `/diffbot-entities`,
-`/diffbot-crawl`.
+## Additional notes for reviewers
 
-## Pre-submission checklist (already met)
+> Skills-only plugin: ten Agent Skills under `skills/`, no agents, hooks, MCP config,
+> or scripts. Root `plugin.json` is Agent Plugins 1.0.0. `.github/plugin/plugin.json`
+> carries the same metadata for older VS Code/Copilot builds.
+>
+> Skills are prefixed `diffbot-` for flat-namespace collision safety: `diffbot-dql`,
+> `diffbot-news`, `diffbot-organizations`, `diffbot-people`, `diffbot-places`,
+> `diffbot-deals`, `diffbot-web-search`, `diffbot-extract`, `diffbot-entities`,
+> `diffbot-crawl`.
+>
+> Paid service: the skills call the Diffbot API through the `diffbot` CLI
+> (`pip install 'diffbot>=3.4.0,<4'` into `~/.diffbot/venv`), and they need a Diffbot API
+> token. A free tier is available at https://app.diffbot.com/get-started/. The skills never install
+> software or write credentials. If the CLI is missing, they stop and show the user the
+> install line. The install smoke test needs no token. Invoking a skill without one
+> stops at the credentials check.
+>
+> `diffbot-people` covers only people with a public online professional presence. It is
+> not a people-finder.
 
-- [x] `.github/plugin/plugin.json` present (with the `plugin/` subdir Copilot/VS Code reads)
-- [x] `name`, `description`, `version`, `license`, `author`, `keywords`, `repository` (HTTPS)
-- [x] Skills auto-discover from `skills/` at repo root
-- [x] Public GitHub repo with immutable `ref` (`v1.1.0`) + `sha`
+## Submission checklist (form checkboxes)
 
-## Intake automation expectations
+- [ ] The plugin lives in a public GitHub repository. (`diffbot/diffbot-skills` is public.)
+- [ ] The ref and/or SHA is immutable (release tag + full SHA), not a branch.
+- [ ] The submission follows awesome-copilot's contribution, security, and responsible AI
+      policies. Read the paid-services guidance first:
+      https://github.com/github/awesome-copilot/discussions/968
+- [ ] The plugin is not already listed. (None was listed as of 2026-11-30. Re-check before filing.)
 
-After the issue opens, automation will:
-1. Validate metadata
-2. Run `skill-validator check --plugin` on the submitted ref/sha
-3. Smoke-test install via Copilot CLI
+## Pre-flight (in this repo, at the tag being submitted)
 
-If gates fail (`requires-submitter-fixes`): fix the plugin, then comment
-`/rerun-intake` on the issue.
-
-## Post-approval
-
-Maintainers add an entry to `plugins/external.json`
-(`source.source: "github"`, `source.repo: "diffbot/diffbot-skills"`, `path: "/"`).
-Users install via:
-
-```
-/plugin install diffbot@awesome-copilot
-```
+- [ ] Root `plugin.json` exists, has the Agent Plugins `$schema`, and has no other top-level keys (CI checks this)
+- [ ] `plugin.json` `version` == form version == every other manifest (CI checks this)
+- [ ] Every `skills/*/SKILL.md` has `name` == directory and a non-empty `description` (CI checks this)
+- [ ] `copilot plugin install https://github.com/diffbot/diffbot-skills.git` installs ten skills
