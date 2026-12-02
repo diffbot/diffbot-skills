@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.4.0-rc.1 - 2026-12-02
+
 ### Added
 
 - Root `plugin.json` in Agent Plugins 1.0.0 format. The awesome-copilot external-plugin intake requires it. It is also the base of the OpenAI ZIP and what Open Plugins directories (cursor.directory) detect.
