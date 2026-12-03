@@ -21,7 +21,7 @@ Users can install without marketplace curation:
 
 ```bash
 cortex plugin install diffbot/diffbot-skills
-cortex plugin install github:diffbot/diffbot-skills@v1.1.0
+cortex plugin install github:diffbot/diffbot-skills@<tag>   # any tag from https://github.com/diffbot/diffbot-skills/releases/latest
 ```
 
 We are asking for **discoverability** in the official marketplace (`cortex plugin install diffbot`), not basic installability.

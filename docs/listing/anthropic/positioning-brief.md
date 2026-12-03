@@ -80,6 +80,5 @@ See `validation-proof.md` for the captured logs.
 
 ## Pinned release
 
-- **Tag:** `v1.1.0`
-- **SHA:** `466f802ebadd8126bb09dc9fe9e81b736a8814b6`
+- **Release:** the [latest release](https://github.com/diffbot/diffbot-skills/releases/latest) at submission time
 - **Repo:** https://github.com/diffbot/diffbot-skills
