@@ -6,13 +6,13 @@ Internal docs for getting `diffbot` into each harness's curated catalog.
 
 **Plugin / marketplace install:** native plugin commands and curated catalogs below. Git-based plugin install from this repo also works on every listed platform today.
 
-**Latest release:** `v1.3.0` @ `f60776fdf449501a1d283c5098ab5e8b6c510e60`. Some per-platform folders still name an older pin; use the latest release, or the first tag that carries the files a catalog needs (see below), when submitting.
+**Latest release:** `v1.4.0` @ `4f3814598b338ffde1766a9b511218bf6776924f` (check [GitHub Releases](https://github.com/diffbot/diffbot-skills/releases) for anything newer). Some per-platform folders still name an older pin; use the latest release, or the first tag that carries the files a catalog needs (see below), when submitting.
 
 | Platform | Catalog | Submission path | Folder |
 | --- | --- | --- | --- |
 | Claude Code | `claude-plugins-official` | Partner / curator handoff (no public form) | [`anthropic/`](anthropic/) |
 | Grok Build (xAI) | `xai-official` | PR to `xai-org/plugin-marketplace` (remote source, SHA-pinned) | [`xai/`](xai/) |
-| GitHub Copilot | `awesome-copilot` | External-plugin intake issue. Needs root `plugin.json`, so submit from the first tag after `v1.3.0` | [`github/`](github/) |
+| GitHub Copilot | `awesome-copilot` | External-plugin intake issue. Needs root `plugin.json`, so submit from `v1.4.0` or later | [`github/`](github/) |
 | Snowflake Cortex Code | Official Cortex marketplace | Partner channel (no public PR form) | [`cortex/`](cortex/) |
 | Factory (Droid) | `factory-plugins` | PR to `Factory-AI/factory-plugins` | [`factory/`](factory/) |
 | Cursor | Cursor Marketplace + cursor.directory | Publish form at cursor.com/marketplace/publish, and repo-URL submit on cursor.directory | [`cursor/`](cursor/) |
