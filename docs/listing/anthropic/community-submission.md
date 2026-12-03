@@ -45,7 +45,7 @@ diffbot
 https://github.com/diffbot/diffbot-skills.git
 ```
 
-Pinned release `v1.1.0` @ `466f802ebadd8126bb09dc9fe9e81b736a8814b6`. After
+Pin to the [latest release](https://github.com/diffbot/diffbot-skills/releases/latest) at submission time. After
 approval, CI bumps the SHA pin automatically as you push new commits.
 
 **Plugin description**
