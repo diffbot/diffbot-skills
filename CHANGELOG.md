@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Removed
+
+- `.github/dependabot.yml`. The Anthropic plugin directory refuses the plugin for file-type reasons (LOCAL_CODE_FILE_TYPE), and this file is the suspected cause. The repo has no package dependencies, and Dependabot only bumped GitHub Actions.
+
 ## 1.4.0 - 2026-12-02
 
 ### Added
