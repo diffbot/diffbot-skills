@@ -1,6 +1,0 @@
-{
-  "name": "diffbot",
-  "description": "Structured web knowledge tools for development and research. Enables querying of Diffbot’s Knowledge Graph (for organizations, people, and news articles) as well as web extraction, crawling, entity resolution, and web search.",
-  "source": "./plugins/diffbot",
-  "category": "research"
-}

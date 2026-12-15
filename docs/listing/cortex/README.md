@@ -25,14 +25,14 @@ cortex plugin validate .
 
 Cortex docs describe `cortex plugin install <name>` resolving through an **official plugin marketplace** (e.g. `python-repl`). There is **no public submission form or marketplace PR** documented the way GitHub Copilot (`awesome-copilot`) or Factory (`factory-plugins`) publish theirs.
 
-**Path:** Snowflake partner / Cortex Code contact — same class of curation as Anthropic's `claude-plugins-official`. Use **`handoff.md`** as the cover note.
+**Path:** Snowflake partner / Cortex Code contact — same class of curation as Anthropic's `claude-plugins-official`.
 
-**Do not** default to `Snowflake-Labs/cortex-code-skills` for this plugin. That repo accepts **individual skills** with Cortex-specific frontmatter (`title`, `summary`, `tools`, `type`, etc.), not full multi-skill plugins. Our value is the bundled plugin (one install, five `diffbot-*` skills). Only pursue a skills-repo PR if Snowflake explicitly asks.
+**Do not** default to `Snowflake-Labs/cortex-code-skills` for this plugin. That repo accepts **individual skills** with Cortex-specific frontmatter (`title`, `summary`, `tools`, `type`, etc.), not full multi-skill plugins. Our value is the bundled plugin (one install, ten `diffbot-*` skills). Only pursue a skills-repo PR if Snowflake explicitly asks.
 
 ## What to do
 
-1. Confirm Git install and capture `cortex plugin validate` + E2E logs (extend [`anthropic/validation-proof.md`](anthropic/validation-proof.md) or add `validation-proof.md` here once Cortex CLI is available).
-2. Send **`handoff.md`** plus reused assets from [`anthropic/`](anthropic/) to the Snowflake partner contact.
+1. Confirm the Git install and run `cortex plugin validate .`.
+2. Contact Snowflake with the repo link and the latest release tag.
 3. Once a marketplace name is assigned (target: `diffbot`), update the README marketplace table and this folder.
 
 Pin to the [latest release](https://github.com/diffbot/diffbot-skills/releases/latest) at submission time.

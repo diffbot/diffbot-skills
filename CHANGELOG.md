@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+## 1.4.1 - 2026-12-15
+
+Version bump to trigger a new Anthropic plugin directory check. Skills and tool behavior are unchanged.
+
+### Changed
+
+- Maintainer docs in `docs/` are shorter and corrected.
+- `AGENTS.md`, the README, and the listing docs record that Diffbot is now a Verified organization.
+
 ### Removed
 
+- Outdated listing drafts in `docs/listing/`: the Anthropic and Cortex handoff bundles, and the GitHub and Factory marketplace entries.
 - `.github/dependabot.yml`. The Anthropic plugin directory refuses the plugin for file-type reasons (LOCAL_CODE_FILE_TYPE), and this file is the suspected cause. The repo has no package dependencies, and Dependabot only bumped GitHub Actions.
 
 ## 1.4.0 - 2026-12-02

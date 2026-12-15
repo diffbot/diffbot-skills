@@ -20,14 +20,11 @@ Keep `version` and the shared metadata the same as the other manifests. CI check
 
 ## Why there is no root `.mcp.json`
 
-The brief asked for a root `.mcp.json` for cursor.directory unless that would break the Anthropic directory listing. Both conditions apply, so none ships:
-
-1. **The Anthropic plugin directory scans `main`, and `.mcp.json` is on its list of refused files** (`AGENTS.md`, "Files outside the allowed types"). Even if a root `.mcp.json` passed the file-type check, Claude Code loads a root `.mcp.json` as part of the plugin. That would add an MCP server to the Claude plugin, which is skills-only on purpose (`docs/CLAUDE.md`).
-2. **There is no MCP server to point it at yet.** The only Diffbot MCP server is the remote `diffbot-mcp` deployment, and it is blocked until the production deploy is green again. A config pointing at it would advertise a broken server.
+**The Anthropic plugin directory scans `main`, and `.mcp.json` is on its list of refused files** (`AGENTS.md`, "Files outside the allowed types"). Even if a root `.mcp.json` passed the file-type check, Claude Code loads a root `.mcp.json` as part of the plugin. That would add an MCP server to the Claude plugin, which is skills-only on purpose (`docs/CLAUDE.md`).
 
 cursor.directory does not need one: it auto-detects components, and a repo with `skills/*/SKILL.md` and no MCP config is a valid skills-only plugin.
 
-**When the remote MCP is ready:** do not add `.mcp.json` (or `mcp.json`) to `main` here. List the MCP server on cursor.directory from the repo that owns it (`diffbot-mcp`). If it must be bundled with these skills, do it on a separate branch or repository that the Anthropic directory does not scan, as the `cowork` branch does for the Cowork bundle. The shape cursor.directory and the Cursor template expect is:
+**To list the remote MCP server:** do not add `.mcp.json` (or `mcp.json`) to `main` here. List the MCP server on cursor.directory from the repo that owns it (`diffbot-mcp`). If it must be bundled with these skills, do it on a separate branch or repository that the Anthropic directory does not scan, as the `cowork` branch does for the Cowork bundle. The shape cursor.directory and the Cursor template expect is:
 
 ```json
 {
@@ -57,7 +54,7 @@ cursor.directory does not need one: it auto-detects components, and a repo with 
 | Name | `diffbot` |
 | Display name | Diffbot |
 | Repository | https://github.com/diffbot/diffbot-skills |
-| Version | `1.3.0` (or the current manifest version) |
+| Version | The current manifest version |
 | License | MIT |
 | Author | Diffbot (https://diffbot.com) |
 | Description | Use the `description` from `.cursor-plugin/plugin.json`. |

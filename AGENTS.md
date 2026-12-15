@@ -14,9 +14,11 @@ inferred beyond those.
 
 ## Two facts that frame all of it
 
-**Diffbot is not a Verified organization.** Several of the directory's rules are
-written as "accepted only from Verified organizations." For this plugin, that phrasing
-means *not accepted*.
+**Diffbot is a Verified organization as of December 2026.** Several of the directory's
+rules are written as "accepted only from Verified organizations." The results below
+predate verification, when that phrasing meant *not accepted*. No directory result
+received since verification is recorded here yet, so what is now accepted in practice
+is unconfirmed.
 
 **The directory scans `main`, not only the release tag.** The v1.2.2 result was labeled
 on commit `2f7ca3b` — the tip of `main` at scan time — while the release tag `v1.2.2`

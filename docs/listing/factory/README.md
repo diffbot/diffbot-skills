@@ -19,8 +19,8 @@ Factory tracks plugin versions by **Git commit** on marketplace update, not semv
 1. Fork [Factory-AI/factory-plugins](https://github.com/Factory-AI/factory-plugins).
 2. Copy the plugin into `plugins/diffbot/`:
    - `plugins/diffbot/.factory-plugin/plugin.json`
-   - `plugins/diffbot/skills/` — all five `diffbot-*` skill folders
-3. Add the marketplace entry from **`marketplace-entry.json`** (this folder) to `.factory-plugin/marketplace.json`.
+   - `plugins/diffbot/skills/` — all ten `diffbot-*` skill folders
+3. Add the marketplace entry in **`factory-pr.md`** to `.factory-plugin/marketplace.json`.
 4. Open a PR using **`factory-pr.md`** as the description template.
 5. Test locally from your fork:
    ```bash

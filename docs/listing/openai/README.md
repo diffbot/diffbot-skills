@@ -12,7 +12,7 @@ diffbot-<version>.zip
 └── skills/            # the ten diffbot-* skills, unchanged
 ```
 
-**The package is skills-only.** It includes no `mcp.json`, no apps, and no hooks. The remote MCP half (`diffbot-mcp`) is out of scope until its production deploy is green again. Leave it out. OpenAI does not currently support adding an MCP server to an existing skills-only plugin, so adding the MCP server later means a **new plugin submission**, not an update to this one. Decide on the plugin name with that in mind before the first upload.
+**The package is skills-only.** It includes no `mcp.json`, no apps, and no hooks. The remote MCP half (`diffbot-mcp`) is out of scope. Leave it out. OpenAI does not currently support adding an MCP server to an existing skills-only plugin, so adding the MCP server later means a **new plugin submission**, not an update to this one. Decide on the plugin name with that in mind before the first upload.
 
 ## Files
 
@@ -24,7 +24,7 @@ diffbot-<version>.zip
 
 ### Why the build script is a workflow, not `scripts/build-*.sh`
 
-The Anthropic plugin directory scans `main` and refuses scripts, and any file starting with `#!`, from a non-Verified organization (`AGENTS.md`). A CI script added to `main` was itself refused. The build therefore lives inline in a GitHub Actions workflow (YAML is an allowed type), the same way `ci.yml` keeps its checks inline. The local build below repeats the same commands. Keep the two in step.
+The Anthropic plugin directory scans `main` and refuses scripts, and any file starting with `#!`, from a non-Verified organization (`AGENTS.md`). A CI script added to `main` was itself refused before Diffbot was Verified. The build therefore lives inline in a GitHub Actions workflow (YAML is an allowed type), the same way `ci.yml` keeps its checks inline. The local build below repeats the same commands. Keep the two in step.
 
 ## Build the ZIP
 
@@ -65,7 +65,7 @@ Do these in order. None of them has been done.
 - [ ] Build from a tagged release, so the ZIP's `version` matches a tag. Every later upload needs a new `version` (`plugin_version_unchanged`), and `name` must stay `diffbot` (`plugin_name_mismatch`).
 - [ ] Confirm the listing URLs in `openai-extension.json` still resolve and identify Diffbot:
   - `websiteURL` https://www.diffbot.com
-  - `supportURL` https://github.com/diffbot/diffbot-skills/issues. Swap this for a Diffbot support page if marketing prefers one. Guideline 2.2 requires a support contact.
+  - `supportURL` https://github.com/diffbot/diffbot-skills/issues. Guideline 2.2 requires a support contact.
   - `privacyPolicyURL` https://www.diffbot.com/company/privacy. Guideline 4.1 requires a published privacy policy for every plugin, even though skills-only validation does not require the field.
   - `termsOfServiceURL` https://www.diffbot.com/company/terms
 - [ ] Confirm the `category` (`Data & Analytics`) is offered in the dashboard. Alternatives are `Developer Tools` and `Education & Research`.
@@ -86,4 +86,4 @@ Do these in order. None of them has been done.
 
 ## Known review risk
 
-The skills drive the local `db` CLI (`~/.diffbot/venv/bin/db`) and read a token from `~/.diffbot/credentials`. That works in Codex, which runs local commands. In a ChatGPT surface that cannot run local commands or reach PyPI, a skill stops at its CLI check and shows the install line. The `longDescription` states this requirement. Reviewers may still treat it as a limitation. If they do, the fix is the remote MCP plugin, submitted as a new plugin once `diffbot-mcp` is deployable. Do not work around it by bundling the CLI: that is the `cowork` branch's job, and a bundled CLI cannot live on `main`.
+The skills drive the local `db` CLI (`~/.diffbot/venv/bin/db`) and read a token from `~/.diffbot/credentials`. That works in Codex, which runs local commands. In a ChatGPT surface that cannot run local commands or reach PyPI, a skill stops at its CLI check and shows the install line. The `longDescription` states this requirement. Reviewers may still treat it as a limitation. If they do, the fix is the remote MCP plugin, submitted as a new plugin. Do not work around it by bundling the CLI: that is the `cowork` branch's job, and a bundled CLI cannot live on `main`.

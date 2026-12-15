@@ -1,9 +1,3 @@
-/_
-Community-marketplace submission — paste-ready content for the in-app form.
-This is the ACTIVE submission path. The official marketplace
-(claude-plugins-official) has no application process; see README.md.
-_/
-
 # Community submission — `claude-community`
 
 The real public queue. Submit via the in-app form; the plugin is reviewed,
@@ -17,19 +11,15 @@ safety-screened, and SHA-pinned into
 | **Console**   | Individual author, no Team/Enterprise org                                           | https://platform.claude.com/plugins/submit                         |
 | **claude.ai** | You have a Team/Enterprise org + directory management access (Owners do by default) | https://claude.ai/admin-settings/directory/submissions/plugins/new |
 
-Diffbot has no Team/Enterprise org wired up for this, so use the **Console** form
-unless that changes.
-
 ## Before you submit
 
 Run the same check the review pipeline runs:
 
 ```bash
-claude plugin validate .
+claude plugin validate --strict .
 ```
 
-Expected: passes with one benign warning (root `CLAUDE.md` is maintainer docs,
-intentionally not shipped as plugin context). See `validation-proof.md`.
+Expected: passes with no warnings.
 
 ## Form fields (paste-ready)
 

@@ -33,13 +33,9 @@ companies → `diffbot-organizations`; rows of transactions/investments/deals �
 overlap is real and the descriptions of both skills state the rule explicitly. Don't
 "fix" the apparent duplication by giving M&A wholly to one of them.
 
-The row-shape rule stays in every description; what was removed is the **cross-pointer
-naming the other skill** ("…use `diffbot-deals`"). Each now states only its own shape —
-"Rows are companies, not deals." Reason: a Haiku run picked `diffbot-organizations` first
-for "Who are the VPs of Engineering at Stripe?" on 2 of 2 attempts, and each description
-was planting the competitor's name inside itself for a smaller model to keyword-match on.
-Saves ~216 chars (~54 tokens) of always-on context. Don't re-add the pointers — state the
-skill's own row shape and let the reader route.
+The row-shape rule stays in every description, but descriptions must not name the other
+skill ("…use `diffbot-deals`"). Smaller models keyword-match on the competitor's name and
+route to it.
 
 Keep `diffbot-dql` as-is: the layered skills reference it for anything outside
 their shape (products, patents, job posts, facets beyond the documented cases).
@@ -68,71 +64,44 @@ default ranking already encodes relevance/prominence, and an explicit sort overr
 `revSortBy:nbEmployees` → "OpenAI for Developers"). Articles and deals are the deliberate
 exceptions: `diffbot-news` defaults to `sortBy:date` and `diffbot-deals` to
 `revSortBy:investment.date`, matching the `search_news` and `search_deals` defaults in
-`diffbot-mcp` (Oct 2026). An earlier revision told three skills to "always add an
-explicit sort"; that was wrong and is corrected.
+`diffbot-mcp`.
 
 **The default JSON export payload is not the full entity.** Many filterable fields —
 `Organization.ceo`/`.founders`, `Place.population`/`.isPartOf` — are simply absent
 unless requested with `get:` (`--spec` requests its CSV columns automatically). A null
 in a JSON export usually means it wasn't requested. Confirm with `has:<field>` before
-writing "unpopulated" into a skill: an earlier revision wrongly documented
-`Place.isPartOf` as unpopulated on exactly this mistake — it is richly populated. Re-verify with
-`db dql probe` before editing those claims.
+writing "unpopulated" into a skill, and re-verify with `db dql probe` before editing
+those claims.
 
 ## URL lookups: index before the harness's built-in fetch
 
 The competitor for a `url:` lookup is **the agent's own fetch tool** (`WebFetch`, `curl`,
-a browser tool), not `diffbot-extract`. `diffbot-web-search` is written that way on
-purpose — an earlier revision framed it as web-search vs. extract, which compares two
-Diffbot skills to each other and never reaches the decision the agent is actually making.
-Keep the built-in fetch as the named alternative in the section heading and the tips.
-The frontmatter description was trimmed (Oct 2026) to the search claim, the `url:` +
-`-s full` claim, and a short trigger list; the fetch-vs-index rule lives in the body.
-`diffbot-extract` is the secondary note, not the headline.
+a browser tool), not `diffbot-extract`. Keep the built-in fetch as the named alternative in
+`diffbot-web-search`'s section heading and tips; `diffbot-extract` is the secondary note.
 
-Querying with a `url:<URL>` prefix is an index lookup, not a retrieval. Verified live:
+A `url:<URL>` query is an index lookup, not a retrieval. Verified live:
 
-- Exactly **one** `search_results` element for an indexed URL, **zero** for a miss.
-  Server `timeMs` 2–6; wall 300–376 ms across every URL tested.
-- URL matching normalizes scheme, missing scheme, and trailing slash to one record.
-- `score` on a `url:` hit reflects the *term* match, not the URL match — a single record
-  at 0.368 is a clean hit. Don't teach agents to threshold it.
+- An indexed URL returns exactly **one** `search_results` element, a miss returns **zero**,
+  in about 300 ms. Live extraction typically takes 1.3–9 s.
+- Matching normalizes scheme, missing scheme, and trailing slash to one record.
+- `score` on a `url:` hit reflects the *term* match, not the URL match. Don't teach agents
+  to threshold it.
 
-**The routing rule is prose vs. current state**, and it is load-bearing — not a hedge to
-trim. Verified failure cases on the "state" side:
+**The routing rule is prose vs. current state**, and it is load-bearing:
 
-- `techcrunch.com` is cached as a **June 2025** snapshot; its "Latest News" is over a year old.
-- `status.anthropic.com` is cached as "All Systems Operational" **with no date field**.
-- The cached `docs.anthropic.com/…/prompt-caching` page still describes Claude 4 models.
-- `npmjs.com/package/react` returns the package prose, no version number.
+- Current state goes to a live fetch. `techcrunch.com` was cached as a year-old snapshot,
+  and `status.anthropic.com` as "All Systems Operational" with no date.
+- Prose goes to the index. It also returns pages that block `WebFetch` (`reddit.com`,
+  `x.com`), though X gives only the profile shell. Recently migrated URLs can miss.
+- **Non-page URLs are not in the index** (API endpoints, raw files, `robots.txt`, arXiv PDFs).
+  Use the built-in fetch for those.
 
-And on the "index wins" side, measured against this harness's `WebFetch`:
+**`date` is not a freshness signal — never document it as one.** It is the publication date
+or absent. The response carries no "cached at" value, which is why the rule keys on page kind.
 
-- `reddit.com` → *"Claude Code is unable to fetch"*; `x.com` → *HTTP 402*. Both return an
-  index record (X gives the profile shell, not the timeline — don't oversell it).
-- `docs.anthropic.com/…/prompt-caching` → `WebFetch` returned a 301 to `platform.claude.com`
-  and demanded a second call; `url:` on the original URL returned 4.3 KB first try. Note the
-  new `platform.claude.com` URL **misses** the index — migrations cut both ways.
-
-**Non-page URLs are not in the index**: `api.github.com/repos/…`, `raw.githubusercontent.com`
-`.md`, `robots.txt`, and an arXiv `/pdf/` URL all missed, while the `/abs/` page hit. The
-built-in fetch is correct for those; say so rather than sending agents to retry the index.
-
-**`date` is not a freshness signal — never document it as one.** arXiv `/abs/` returns 2017
-(publication), the prompt-caching page returns Jun 2023, Reddit and the status page return
-nothing. The response carries no "cached at" value, which is why the rule keys on page kind.
-
-**`content` is chunks unless `snippetLength=FULL` is sent.** By default `url:<URL>` alone
-≈ 1.1 KB (the page opening) and `url:<URL> <terms>` ≈ 4–6 KB of matching chunks; the API
-marks a cut chunk with a literal `...`. `maxTokens` (tested to 200000) and guessed names
-like `numChunks`/`chunks`/`fullContent` do not move that ceiling. What does is the
-`snippetLength` parameter (`SHORT`/`MEDIUM`/`LONG`/`FULL`), exposed as `db web-search -s`
-from `diffbot` 3.1.0. `FULL` only works with `rerank=none` — the reranker always chunks —
-and the library sends both together. Measured: the prompt-caching docs page 3.4 KB at
-short/long vs 71.9 KB at full; a Wikipedia article 3.4 KB vs 13.4 KB. With full, query
-terms after the URL are ignored. An earlier revision of this file said nothing returns
-the whole page; that predated the parameter. `diffbot-mcp`'s `search_web` sends
-`snippetLength=full rerank=none` on a bare `url:` query for the same reason.
+**`content` is chunks unless `snippetLength=FULL` is sent** (`db web-search -s full`). `FULL`
+only works with `rerank=none`, and the library sends both together. With full, query terms
+after the URL are ignored. `maxTokens` does not lift the chunk ceiling.
 
 **Package name:** the CLI ships as `diffbot` on PyPI (3.x). `diffbot-python` is the old
 name; its final 0.3.0 is a shim that installs the same files and warns. The migration
@@ -140,34 +109,21 @@ order matters — uninstall the leftover `diffbot-python` *first*, then force-re
 `diffbot`, because uninstalling the shim deletes the shared module files and a plain
 install afterwards no-ops on the surviving dist-info.
 
-**As of 1.2.1 that migration lives in the README, not in a skill.** No skill installs,
-upgrades, or uninstalls anything any more (see [Permissions / deps](#permissions--deps)) —
-each one checks `db --version` and hands the user a line to run. Don't re-add a bootstrap
-step or a `pip` entry to `allowed-tools`: that pairing is exactly what the Anthropic
-directory held v1.2.0 for. As of 1.2.3 no skill has an allowlist — see
-[`AGENTS.md`](../AGENTS.md) for the directory criteria behind that.
+That migration lives in the README, not in a skill: no skill installs, upgrades, or
+uninstalls anything (see [Permissions / deps](#permissions--deps)).
 
-Extract timings for context: 1.3 s–9 s typical, 24 s cold on the docs page and 0.8 s on a
-repeat. An earlier revision of this file recorded a 30 s timeout returning nothing on that
-URL — that was a single non-reproducible run and the claim has been removed.
+**Version floor:** install lines pin a minimum (`diffbot>=3.4.0,<4`) because an unpinned
+`pip install` is a no-op when any version is already present. CI requires one specifier
+across the skills, the README, and `docs/listing/openai`.
 
 ## Small-model behavior (measured on Haiku)
 
-Verified with headless runs (`claude --plugin-dir . --model haiku -p …`), Opus on the same
-prompts as control. `claude plugin eval` would be the right harness but is gated on early access.
-
-- **Discovery and matching are fine.** Haiku lists all ten skills, and asked to route without
-  acting it maps population→`places`, executives→`people`, URL→`web-search`, all correct.
-- **Invocation is gated on the model's own confidence, not on the skill's claim.** "How many
-  people live in Reykjavik?" → Haiku answered from memory with no tool call, despite an exact
-  trigger-phrase match. The same prompt plus "use one of your available skills" → fired
-  `places`, returned 138,772, matching Opus. An obscure place (Kópavogur) fired the skill
-  unprompted. **`diffbot-places` already says "prefer it over recalling geographic figures"
-  and that was read and ignored — do not spend description tokens restating it.**
-- **Haiku's successful runs take 21–40 turns** where Opus takes 16. Verbose, not wrong.
-
-The practical read: description text cannot close the confidence gate. Model choice for KG
-work is the lever, not more words in the frontmatter.
+- **Discovery and matching are fine.** Asked to route without acting, Haiku picks the right
+  skill.
+- **Invocation is gated on the model's own confidence, not on the skill's claim.** Haiku
+  answered "How many people live in Reykjavik?" from memory despite an exact trigger match,
+  but fired `diffbot-places` unprompted for an obscure place. Description text cannot close
+  that gap, so don't spend tokens restating the claim. Model choice is the lever.
 
 ## Multi-tool manifests
 
@@ -177,7 +133,7 @@ different place; keep all seven plugin manifests in sync (name, version, descrip
 | File | Tool | Notes |
 | --- | --- | --- |
 | `.claude-plugin/plugin.json` | Claude Code | Also the fallback Cortex and Copilot CLI read |
-| `.grok-plugin/plugin.json` | Grok Build (xAI) | Read first by Grok Build; `.claude-plugin/plugin.json` is its fallback. Listed in `xai-org/plugin-marketplace` as a **remote source pinned to a commit SHA** — nothing vendored there, but users only get a new release when the pin is bumped (see `docs/listing/xai/`). xAI's daily `bump-plugin-shas` job advances the pin when `version` changes, so bump `version` on release |
+| `.grok-plugin/plugin.json` | Grok Build (xAI) | Read first by Grok Build; `.claude-plugin/plugin.json` is its fallback. Submitted to `xai-org/plugin-marketplace` (PR #624, open) as a **remote source pinned to a commit SHA** — nothing vendored there, but users only get a new release when the pin is bumped (see `docs/listing/xai/`). xAI's daily `bump-plugin-shas` job advances the pin when `version` changes, so bump `version` on release |
 | `.claude-plugin/marketplace.json` | Claude Code | Not a plugin manifest — it makes the repo its own single-plugin **marketplace** so `/plugin marketplace add diffbot/diffbot-skills` resolves. Coexists with `plugin.json` in the same directory |
 | `.cortex-plugin/plugin.json` | Snowflake Cortex Code | Preferred over `.claude-plugin/`; "if both present, `.cortex-plugin` wins" |
 | `.github/plugin/plugin.json` | GitHub Copilot CLI + VS Code | Note the `plugin/` subdir. The one path VS Code reads that `.claude-plugin/` does **not** cover |
@@ -205,7 +161,7 @@ different place; keep all seven plugin manifests in sync (name, version, descrip
   `/plugin marketplace add` has nothing to read and the only install path is a Git clone.
 - **The marketplace plugin entry deliberately omits `version`.** It is optional (14 of 287
   entries in `anthropics/claude-plugins-official` carry it) and `plugin.json` is the single
-  source of truth. Don't add it back — it would become a fifth manifest to keep in sync.
+  source of truth. Don't add it back — it would be one more version to keep in sync.
 - **Both Claude Code install paths work; keep both in the README.** A clone into
   `~/.claude/skills/diffbot-skills` loads as the `diffbot@skills-dir` plugin *because* the repo
   ships `.claude-plugin/plugin.json` — the nested `skills/` tree is then discovered normally.
@@ -251,7 +207,7 @@ is `dist/openai/diffbot-<version>.zip` (gitignored). See `docs/listing/openai/`.
 - **Cowork** is served by a **separate branch** — `cowork`, which carries `scripts/`
   (bundling tooling) and `vendor/` (the `db` CLI plus its pinned dependency closure) on top
   of `main`. That `scripts/` directory exists only on `cowork`; `main` ships no scripts at
-  all, because the Anthropic directory refuses them from a non-Verified org. Cowork's
+  all, because the Anthropic directory refused them before Diffbot was Verified. Cowork's
   sandbox blocks PyPI, so its zip must ship the CLI inside it; every install path on
   `main` bootstraps `~/.diffbot/venv` from PyPI instead and never reads
   `vendor/`. Keeping those ~9.6 MB off `main` matters because `npx skills`, the plugin
@@ -261,7 +217,7 @@ is `dist/openai/diffbot-<version>.zip` (gitignored). See `docs/listing/openai/`.
   `main` and run `scripts/build-bundle.sh`; see `scripts/README.md` on that branch.
 - **pi.dev** is served by a **separate repository** — [`diffbot/diffbot-pi`](https://github.com/diffbot/diffbot-pi),
   a pi-wrapped TS library installed with `pi install git:github.com/diffbot/diffbot-pi`. Nothing to add
-  to this repo and no fifth manifest to keep in sync: pi.dev never reads this `skills/` tree. The README
+  to this repo: pi.dev never reads this `skills/` tree. The README
   lists pi.dev under compatible harnesses, so keep the two repos' capability claims aligned when either
   ships new surface area.
 
@@ -312,54 +268,23 @@ If you add a skill, prefix it `diffbot-` and keep the dir name == `name:` field.
 
 ## Permissions / deps
 
-- No plugin `settings.json`, and as of 1.2.3 no SKILL.md has an `allowed-tools` key.
-- **Verified-org rule (1.2.2), history.** The Monday 2026-11-09 resubmission of the 1.2.1
-  tree was blocked on the directory's allowlist check, which is stricter than 1.2.1's
-  "scope each `Bash` entry to one subcommand" fix. The rule itself is described in
-  [`AGENTS.md`](../AGENTS.md). One addition of our own: do not add `Grep`, `Glob`, or `LS`
-  just to fill a list — list only what a skill actually uses.
-- **What each skill pre-approves now: nothing.** Every skill omits the `allowed-tools` key
-  entirely — an empty list is worse than no key. Skills still invoke `db` at the fixed path `~/.diffbot/venv/bin/db` (no `PATH`
-  assumption); there is no Bash allow rule left for that string to match.
-- **1.2.1 history, superseded.** Each entry named one `db` subcommand at the fixed path,
-  e.g. `Bash(~/.diffbot/venv/bin/db dql export:*)`. The two argument-free probes —
-  `db --version` and `db dql init` — carried no `:*`. `jq:*` was listed on the four
-  skills that pipe JSON through it (`dql`, `news`, `people`, `deals`). That narrowing
-  cleared the v1.2.0 broad-shell hold. It does not pass the Verified-org check.
-- **Destructive subcommands stay off the allowlist.** `db crawl-delete-job` was already
-  absent in 1.2.1 — a `Bash(... db crawl:*)` rule needs a space after `crawl`, so
-  `crawl-delete-job` did not match — and it stays absent. Every `db` invocation prompts
-  now, deletion included. Only run it when the user has asked to delete that job.
-- **Exports go to `.diffbot/tmp/` in the working directory (1.2.3).** Through 1.2.2 nine
-  skills pre-approved `Read` on a scratch folder under `~/.diffbot`. The directory
-  refused that: a `Read` path outside the project and the plugin counts the same as a
-  tool beyond Read, Grep, Glob, and LS. Reads inside the working directory need no
-  pre-approval, so the key is gone. `jq` and `cat` are shell, so they prompt.
-  `db` creates missing folders for every `--out` / `-o` path as of `diffbot` 3.1.1
-  (before that only `db dql export --out` did), so skills never need `mkdir`.
-  `db dql init` still clears the old home-directory scratch folder, which no skill
-  uses any more.
-- **Never pre-approve a shell, interpreter, or package manager.** `python3 -m venv`,
-  `pip install`, and `pip uninstall` were in the allowlist through v1.2.0 and are the
-  reason Anthropic's directory held it (`ALLOWED_TOOLS_BROAD`, 10 findings, plus 3
-  download-and-run findings). 1.2.1 removed those three. 1.2.2 removes Bash entirely.
-  Don't put any of them back.
-- **The `db` CLI is a user install, not a plugin install.** Every skill's Step 1 runs
-  `db --version` (the user is prompted), and on failure prints the install line *for the
-  user to run or approve*. This is how a `gh`- or `wrangler`-based skill behaves — don't
-  "improve" the UX by auto-installing, and don't add a plugin-run bootstrap or a bundled
-  installer. The Step 1 `pip install` block and the README install / upgrade / `npx skills
-  add` sections are documentation for the user. The plugin does not execute them.
-- Deps live in `~/.diffbot/venv`, not `${CLAUDE_PLUGIN_DATA}` (`allowed-tools` can't
-  variable-substitute, and a `${...}` path fails the directory check).
+The directory criteria behind these rules are in [`AGENTS.md`](../AGENTS.md).
+
+- **No skill has an `allowed-tools` key, and there is no plugin `settings.json`.** Omit the
+  key entirely; an empty list is worse than no key. CI fails if one appears.
+- **Never pre-approve a shell, interpreter, or package manager.** Pre-approved
+  `python3 -m venv` and `pip` entries are what got v1.2.0 held.
+- **Every `db` and `jq` call prompts**, including `db crawl-delete-job`, which is
+  irreversible. Only run that when the user has asked to delete the job.
+- **Skills invoke `db` at `~/.diffbot/venv/bin/db`**, with no `PATH` assumption.
+- **Exports go to `.diffbot/tmp/` in the working directory**, where reads need no
+  pre-approval. `db` creates missing folders for `--out` / `-o`, so skills never need `mkdir`.
+- **The `db` CLI is a user install, not a plugin install.** Step 1 of every skill runs
+  `db --version` and, on failure, prints the install line for the user to run or approve.
+  Don't auto-install, and don't add a bootstrap or a bundled installer.
 
 ### Icon
 
 `.claude-plugin/icon.png` (1024x1024) is picked up by convention. **There is no `icon`
-field in the plugin manifest schema** — adding one makes
-`claude plugin validate --strict` fail with *"Unknown field 'icon'"*.
-Verified against Claude Code 2.1.270. Nothing in the plugin executes or loads that file
-(or any other image or font) as code — no hooks, scripts, commands, or skill instructions
-that interpret one as a program — so leave the icon in place. The 2026-11-09 directory
-warning about an image the plugin's code could run is this file; the scan already marked
-the icon itself Info/passed.
+field in the plugin manifest schema**: adding one fails `claude plugin validate --strict`.
+Nothing in the plugin runs the file as code.

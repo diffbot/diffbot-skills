@@ -6,8 +6,8 @@ name: ChatGPT / Codex plugin ZIP
 # (see docs/listing/openai/README.md).
 #
 # This workflow is the build script. It lives inline here, not in a scripts/
-# file, because the Anthropic plugin directory scans main and refuses scripts
-# from a non-Verified org (AGENTS.md). docs/listing/openai/README.md repeats
+# file, because the Anthropic plugin directory scans main and refused scripts
+# before Diffbot was a Verified org (AGENTS.md). docs/listing/openai/README.md repeats
 # the same commands for a local build; keep the two in step.
 #
 # No secrets are used and nothing calls the Diffbot API. No MCP server is

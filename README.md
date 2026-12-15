@@ -312,7 +312,8 @@ directory. No shell, interpreter, or package manager is pre-authorized: `python3
 venv`, `pip install`, and `pip uninstall` are never pre-approved, so dependency installs
 and upgrades are always yours to run or approve. The Anthropic plugin directory accepts
 tools beyond Read, Grep, Glob, and LS, or a `Read` path outside the project and the
-plugin, only from Verified organizations; Diffbot is not one. Credentials are user-managed at
+plugin, only from Verified organizations. Diffbot is now one, but the skills still pre-approve
+nothing. Credentials are user-managed at
 `~/.diffbot/credentials` and never stored in this repo.
 
 ## License

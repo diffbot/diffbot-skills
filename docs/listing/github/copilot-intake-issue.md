@@ -15,7 +15,7 @@
 | Short description | Structured web knowledge for agents: query Diffbot's Knowledge Graph (organizations, people, places, news, deals) with DQL, plus web search, page extraction, entity resolution, and crawling. |
 | GitHub repository | `diffbot/diffbot-skills` |
 | Plugin path inside the repository | *(leave empty: repository root)* |
-| Ref to review | `<first release tag with root plugin.json>` |
+| Ref to review | `<latest release tag, v1.4.0 or later>` |
 | Commit SHA to review | `<full 40-character SHA of that tag>` |
 | Version | `<version in that tag's plugin.json>` |
 | License identifier | `MIT` |
